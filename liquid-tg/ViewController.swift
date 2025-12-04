@@ -41,6 +41,7 @@ class ViewController: UIViewController {
         // Configure draggable box
         draggableBox.backgroundColor = UIColor.white.withAlphaComponent(0.8)
         draggableBox.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
+        draggableBox.layer.cornerRadius = 16
 
         // Add to view hierarchy
         view.addSubview(draggableBox)
