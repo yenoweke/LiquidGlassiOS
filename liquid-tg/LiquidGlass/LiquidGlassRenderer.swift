@@ -344,6 +344,12 @@ final class LiquidGlassRenderer {
             fresnelRange: Float(configuration.fresnelRange),
             fresnelFactor: Float(configuration.fresnelFactor),
             fresnelHardness: Float(configuration.fresnelHardness),
+            glareRange: Float(configuration.glareRange),
+            glareFactor: Float(configuration.glareFactor),
+            glareHardness: Float(configuration.glareHardness),
+            glareConvergence: Float(configuration.glareConvergence),
+            glareAngle: Float(configuration.glareAngle),
+            glareOppositeFactor: Float(configuration.glareOppositeFactor),
             padding: 0
         )
 

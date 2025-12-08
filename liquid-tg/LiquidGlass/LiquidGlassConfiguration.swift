@@ -50,6 +50,33 @@ public struct LiquidGlassConfiguration {
     /// Negative values make fresnel appear further from edge
     public var fresnelHardness: CGFloat = 0.0
 
+    // MARK: - Glare Properties
+
+    /// Range of the glare effect from edge (in points)
+    /// Smaller values = narrower glare band at edges
+    public var glareRange: CGFloat = 500.0
+
+    /// Intensity of glare highlights (0.0 - 2.0)
+    /// Higher values create brighter directional highlights
+    public var glareFactor: CGFloat = 1.0
+
+    /// Hardness/sharpness of glare transition
+    /// Negative values make glare appear further from edge
+    public var glareHardness: CGFloat = 0.0
+
+    /// Convergence/focus of glare effect (0.0 - 1.0)
+    /// Higher values create more focused, sharper highlights
+    public var glareConvergence: CGFloat = 0.5
+
+    /// Angle of the light source in radians
+    /// Controls the direction of glare highlights
+    public var glareAngle: CGFloat = 0.0
+
+    /// Factor for glare on the opposite side (0.0 - 1.0)
+    /// Controls intensity of secondary highlights
+    /// Default 0.667 matches GLSL original (0.8/1.2)
+    public var glareOppositeFactor: CGFloat = 0.667
+
     public init() {}
 
     // MARK: - Computed Properties

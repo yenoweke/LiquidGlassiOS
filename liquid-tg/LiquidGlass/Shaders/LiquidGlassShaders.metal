@@ -24,8 +24,25 @@ struct RefractionUniforms {
     float fresnelRange;   // 4 bytes
     float fresnelFactor;  // 4 bytes
     float fresnelHardness;// 4 bytes
-    float padding;        // 4 bytes
-};   // Total: 40 bytes
+    // Glare parameters
+    float glareRange;     // 4 bytes
+    float glareFactor;    // 4 bytes
+    float glareHardness;  // 4 bytes
+    float glareConvergence; // 4 bytes
+    float glareAngle;     // 4 bytes
+    float glareOppositeFactor; // 4 bytes
+    float padding;        // 4 bytes (alignment to 8-byte boundary)
+};   // Total: 64 bytes
+
+// Constants
+constant float PI = 3.14159265359;
+
+// Convert 2D vector to angle (0 to 2*PI)
+float vec2ToAngle(float2 v) {
+    float angle = atan2(v.y, v.x);
+    if (angle < 0.0) angle += 2.0 * PI;
+    return angle;
+}
 
 struct Vertex {
     float2 position;
@@ -210,6 +227,11 @@ fragment half4 refractionCompositeFragment(
         float fresnelBase = 1.0 + (dist * uniforms.viewSize.y / 1500.0) * fresnelRangeScale + uniforms.fresnelHardness;
         float fresnel = clamp(pow(fresnelBase, 5.0), 0.0, 1.0);
 
+        // Calculate Glare geometric factor (similar to fresnel but with glare parameters)
+        float glareRangeScale = pow(500.0 / uniforms.glareRange, 2.0);
+        float glareGeoBase = 1.0 + (dist * uniforms.viewSize.y / 1500.0) * glareRangeScale + uniforms.glareHardness;
+        float glareGeoFactor = clamp(pow(glareGeoBase, 5.0), 0.0, 1.0);
+
         if (edgeFactor > 0.0) {
             // Apply UV displacement based on normal and edge factor
             // Convert normal (which is in gradient space) to UV offset
@@ -220,6 +242,29 @@ fragment half4 refractionCompositeFragment(
 
             // Apply Fresnel highlight - mix with white
             color = mix(color, half4(1.0), half(fresnel * uniforms.fresnelFactor * 0.7));
+
+            // Calculate Glare angle factor
+            // Based on normal direction and light angle
+            float2 normalizedNormal = normalize(normal);
+            float glareAngle = (vec2ToAngle(normalizedNormal) - PI / 4.0 + uniforms.glareAngle) * 2.0;
+
+            // Determine if on far side (opposite to light direction)
+            int glareFarside = 0;
+            if ((glareAngle > PI * (2.0 - 0.5) && glareAngle < PI * (4.0 - 0.5)) ||
+                glareAngle < PI * (0.0 - 0.5)) {
+                glareFarside = 1;
+            }
+
+            // Calculate angle factor with opposite side attenuation
+            // GLSL original: (glareFarside == 1 ? 0.8 : 1.2) * u_glareFactor
+            // We use glareOppositeFactor to make it configurable (default 0.8/1.2 ≈ 0.667)
+            float glareAngleFactor = (0.5 + sin(glareAngle) * 0.5) *
+                (glareFarside == 1 ? 1.2 * uniforms.glareOppositeFactor : 1.2) *
+                uniforms.glareFactor;
+            glareAngleFactor = clamp(pow(glareAngleFactor, 0.3 + uniforms.glareConvergence * 1.5), 0.0, 1.0);
+
+            // Apply glare - mix with white based on combined geo and angle factors
+            color = mix(color, half4(1.0), half(glareAngleFactor * glareGeoFactor));
         } else {
             color = blurredTexture.sample(textureSampler, in.texCoord);
 

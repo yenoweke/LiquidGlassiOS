@@ -2,7 +2,7 @@
 
 ## Overview
 
-`LiquidGlassConfiguration` controls the appearance of the liquid glass blur effect with refraction and Fresnel highlights.
+`LiquidGlassConfiguration` controls the appearance of the liquid glass blur effect with refraction, Fresnel highlights, and directional glare.
 
 ---
 
@@ -51,6 +51,29 @@ Controls the white highlight effect at the edges (simulates light reflection at 
 - Based on the distance from the edge (SDF value)
 - More pronounced at acute viewing angles (edges/corners)
 - Mixed with the refracted color: `mix(color, white, fresnel)`
+
+---
+
+## Glare Parameters
+
+Controls directional light highlights that simulate reflections from a light source.
+
+| Parameter | Type | Default | Range | Description |
+|-----------|------|---------|-------|-------------|
+| `glareRange` | CGFloat | 500 | 100-1000 | Distance from edge where glare appears in points. Smaller = narrower band. |
+| `glareFactor` | CGFloat | 1.0 | 0.0-2.0 | Intensity of glare highlights. Higher = brighter directional highlights. |
+| `glareHardness` | CGFloat | 0.0 | -0.5-0.5 | Shifts the glare curve. Negative = effect extends further from edge. |
+| `glareConvergence` | CGFloat | 0.5 | 0.0-1.0 | Focus of glare. Higher = more concentrated, sharper highlights. |
+| `glareAngle` | CGFloat | 0.0 | 0-2*PI | Light source angle in radians. Controls direction of glare. |
+| `glareOppositeFactor` | CGFloat | 0.667 | 0.0-1.0 | Intensity factor for glare on opposite side. Secondary highlight strength. |
+
+### How Glare Works
+- Creates directional white highlights simulating light source reflection
+- `glareGeoFactor` determines WHERE glare appears (based on SDF distance)
+- `glareAngleFactor` determines intensity based on normal direction vs light angle
+- Combined: `mix(color, white, glareAngleFactor * glareGeoFactor)`
+- Glare appears strongest where edge normal points toward the light source
+- `glareOppositeFactor` controls secondary highlights on the opposite edge
 
 ---
 
@@ -105,6 +128,13 @@ config.fresnelRange = 400     // Narrower fresnel band
 config.fresnelFactor = 1.2    // Brighter highlights
 config.fresnelHardness = -0.1 // Slightly softer transition
 
+// Glare (directional highlights)
+config.glareRange = 400       // Glare range
+config.glareFactor = 1.0      // Glare intensity
+config.glareConvergence = 0.5 // Focus of glare
+config.glareAngle = 0.785     // 45 degrees (PI/4)
+config.glareOppositeFactor = 0.5 // Dimmer opposite side
+
 liquidGlassView.configuration = config
 ```
 
@@ -125,4 +155,15 @@ liquidGlassView.configuration = config
 │  └───────────────────────────┘  │
 └─────────────────────────────────┘
          ↑ cornerRadius
+
+        ☀ Light source
+          ↘
+┌─────────✦─────────────────────┐
+│      ╔═╗  Glare (bright)      │  ← glareAngle controls direction
+│    ╔═╝ ╚═╗                    │
+│   ║       ║                   │  ← glareConvergence controls focus
+│   ║       ║                   │
+│   ╚═╗   ╔═╝                   │
+│     ╚═══╝  Glare (dimmer)     │  ← glareOppositeFactor
+└─────────────────────✧─────────┘
 ```

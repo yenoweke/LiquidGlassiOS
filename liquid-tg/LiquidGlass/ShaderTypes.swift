@@ -34,5 +34,12 @@ struct RefractionUniforms {
     var fresnelRange: Float       // Fresnel effect range (4 bytes)
     var fresnelFactor: Float      // Fresnel intensity multiplier (4 bytes)
     var fresnelHardness: Float    // Fresnel curve shift (4 bytes)
-    var padding: Float            // Alignment padding (4 bytes)
-}   // Total: 40 bytes
+    // Glare parameters
+    var glareRange: Float         // Glare effect range (4 bytes)
+    var glareFactor: Float        // Glare intensity multiplier (4 bytes)
+    var glareHardness: Float      // Glare curve shift (4 bytes)
+    var glareConvergence: Float   // Glare convergence/focus (4 bytes)
+    var glareAngle: Float         // Light source angle in radians (4 bytes)
+    var glareOppositeFactor: Float // Factor for opposite side glare (4 bytes)
+    var padding: Float = 0        // Alignment padding (4 bytes)
+}   // Total: 64 bytes
