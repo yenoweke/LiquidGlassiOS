@@ -5,7 +5,7 @@ public struct LiquidGlassConfiguration {
 
     /// Blur radius in points (0-200)
     /// Higher values create stronger blur but may impact performance on older devices
-    public var blurRadius: CGFloat = 20
+    public var blurRadius: CGFloat = 6
 
     /// Gaussian sigma controlling blur falloff
     /// If nil, defaults to blurRadius / 3 (standard Gaussian distribution)
@@ -30,11 +30,22 @@ public struct LiquidGlassConfiguration {
 
     /// Thickness of the refraction edge effect in points
     /// Higher values create a wider refraction zone from the edge
-    public var refThickness: CGFloat = 20.0
+    public var refThickness: CGFloat = 25.0
 
     /// Refraction index factor (glass is typically 1.5)
     /// Controls how strongly light bends at the edges
-    public var refFactor: CGFloat = 1.5
+    public var refFactor: CGFloat = 1.42
+
+    /// Chromatic dispersion strength (0.0 - 10.0)
+    /// Controls rainbow color separation at edges due to different
+    /// refraction indices for R/G/B channels
+    public var refDispersion: CGFloat = 20.0
+
+    // MARK: - Tint Properties
+
+    /// Tint color for the glass effect
+    /// Alpha controls tint intensity (0 = no tint, 1 = full tint)
+    public var tint: UIColor = .clear
 
     // MARK: - Fresnel Properties
 
@@ -83,7 +94,7 @@ public struct LiquidGlassConfiguration {
 
     /// Effective sigma value (calculated if not explicitly set)
     public var effectiveSigma: CGFloat {
-        sigma ?? (blurRadius / 3.0)
+        sigma ?? 0 //(blurRadius / 3.0)
     }
 
     /// Effective capture padding

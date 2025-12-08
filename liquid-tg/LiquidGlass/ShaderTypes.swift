@@ -41,5 +41,8 @@ struct RefractionUniforms {
     var glareConvergence: Float   // Glare convergence/focus (4 bytes)
     var glareAngle: Float         // Light source angle in radians (4 bytes)
     var glareOppositeFactor: Float // Factor for opposite side glare (4 bytes)
+    // Dispersion and tint
+    var refDispersion: Float      // Chromatic dispersion strength (4 bytes)
     var padding: Float = 0        // Alignment padding (4 bytes)
-}   // Total: 64 bytes
+    var tint: SIMD4<Float>        // Tint color RGBA (16 bytes)
+}   // Total: 80 bytes

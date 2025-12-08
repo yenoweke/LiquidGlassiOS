@@ -335,6 +335,10 @@ final class LiquidGlassRenderer {
 
         let scale = metalLayer?.contentsScale ?? 1
 
+        // Extract tint color components
+        var tintR: CGFloat = 0, tintG: CGFloat = 0, tintB: CGFloat = 0, tintA: CGFloat = 0
+        configuration.tint.getRed(&tintR, green: &tintG, blue: &tintB, alpha: &tintA)
+
         var refractionUniforms = RefractionUniforms(
             viewSize: viewSize,
             cornerRadius: Float(configuration.cornerRadius * scale),
@@ -350,7 +354,9 @@ final class LiquidGlassRenderer {
             glareConvergence: Float(configuration.glareConvergence),
             glareAngle: Float(configuration.glareAngle),
             glareOppositeFactor: Float(configuration.glareOppositeFactor),
-            padding: 0
+            refDispersion: Float(configuration.refDispersion),
+            padding: 0,
+            tint: SIMD4<Float>(Float(tintR), Float(tintG), Float(tintB), Float(tintA))
         )
 
         encoder.setRenderPipelineState(context.refractionCompositePipelineState)

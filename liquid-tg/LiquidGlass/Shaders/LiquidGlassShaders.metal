@@ -31,11 +31,19 @@ struct RefractionUniforms {
     float glareConvergence; // 4 bytes
     float glareAngle;     // 4 bytes
     float glareOppositeFactor; // 4 bytes
-    float padding;        // 4 bytes (alignment to 8-byte boundary)
-};   // Total: 64 bytes
+    // Dispersion and tint
+    float refDispersion;  // 4 bytes
+    float padding;        // 4 bytes (alignment)
+    float4 tint;          // 16 bytes
+};   // Total: 80 bytes
 
 // Constants
 constant float PI = 3.14159265359;
+
+// Chromatic dispersion coefficients (different refraction indices for R/G/B)
+constant float N_R = 1.0 - 0.03;   // Red refracts less
+constant float N_G = 1.0;          // Green is baseline
+constant float N_B = 1.0 + 0.03;    // Blue refracts more
 
 // Convert 2D vector to angle (0 to 2*PI)
 float vec2ToAngle(float2 v) {
@@ -169,6 +177,25 @@ fragment half4 compositeFragment(
 
 // MARK: - Refraction Effect
 
+// Sample texture with chromatic dispersion (different UV offsets for R/G/B)
+half4 sampleWithDispersion(
+    texture2d<half, access::sample> tex,
+    sampler s,
+    float2 baseUV,
+    float2 offset,
+    float dispersionFactor
+) {
+    // Each channel gets a different offset based on its refraction index
+    // N_R - 1.0 = -0.02, so red offset is multiplied by (1.0 + 0.02 * factor) - MORE offset
+    // N_G - 1.0 = 0.0, so green offset stays the same
+    // N_B - 1.0 = +0.02, so blue offset is multiplied by (1.0 - 0.02 * factor) - LESS offset
+    half4 pixel = half4(1.0h);
+    pixel.r = tex.sample(s, baseUV + offset * (1.0 - (N_R - 1.0) * dispersionFactor)).r;
+    pixel.g = tex.sample(s, baseUV + offset * (1.0 - (N_G - 1.0) * dispersionFactor)).g;
+    pixel.b = tex.sample(s, baseUV + offset * (1.0 - (N_B - 1.0) * dispersionFactor)).b;
+    return pixel;
+}
+
 // Calculate normal from SDF gradient using finite differences
 float2 getNormalFromSDF(float2 pixelPos, float2 halfSize, float radius) {
     float eps = 1.0;  // 1 pixel epsilon
@@ -232,13 +259,26 @@ fragment half4 refractionCompositeFragment(
         float glareGeoBase = 1.0 + (dist * uniforms.viewSize.y / 1500.0) * glareRangeScale + uniforms.glareHardness;
         float glareGeoFactor = clamp(pow(glareGeoBase, 5.0), 0.0, 1.0);
 
+        // Get tint color from uniforms
+        half4 tintColor = half4(uniforms.tint);
+
         if (edgeFactor > 0.0) {
             // Apply UV displacement based on normal and edge factor
             // Convert normal (which is in gradient space) to UV offset
             // Normalize by viewSize.y to get consistent scale, then apply 0.05 factor
-            float2 uvOffset = normal * edgeFactor * 0.05 / uniforms.viewSize.y;
-            float2 refractedUV = in.texCoord - uvOffset;
-            color = blurredTexture.sample(textureSampler, refractedUV);
+            float2 uvOffset = -normal * edgeFactor * 0.05 / uniforms.viewSize.y;
+
+            // Sample with chromatic dispersion (different offsets for R/G/B)
+            color = sampleWithDispersion(
+                blurredTexture,
+                textureSampler,
+                in.texCoord,
+                uvOffset,
+                uniforms.refDispersion
+            );
+
+            // Apply tint color (before fresnel/glare, as in GLSL STEP 9)
+            color = mix(color, half4(tintColor.rgb, 1.0h), tintColor.a * 0.8h);
 
             // Apply Fresnel highlight - mix with white
             color = mix(color, half4(1.0), half(fresnel * uniforms.fresnelFactor * 0.7));
@@ -267,6 +307,9 @@ fragment half4 refractionCompositeFragment(
             color = mix(color, half4(1.0), half(glareAngleFactor * glareGeoFactor));
         } else {
             color = blurredTexture.sample(textureSampler, in.texCoord);
+
+            // Apply tint color (even without refraction displacement)
+            color = mix(color, half4(tintColor.rgb, 1.0h), tintColor.a * 0.8h);
 
             // Apply Fresnel highlight even without refraction displacement
             color = mix(color, half4(1.0), half(fresnel * uniforms.fresnelFactor * 0.7));
