@@ -1,0 +1,24 @@
+import simd
+
+/// Uniforms for Gaussian blur passes
+/// Memory layout must match the struct in LiquidGlassShaders.metal
+struct BlurUniforms {
+    var texelSize: SIMD2<Float>   // 1.0 / textureSize
+    var blurRadius: Int32         // Number of samples per direction
+    var padding: Int32 = 0        // Alignment padding to 16 bytes
+}
+
+/// Uniforms for composite pass (final output with corner radius)
+/// Memory layout must match the struct in LiquidGlassShaders.metal
+struct CompositeUniforms {
+    var viewSize: SIMD2<Float>    // View size in pixels (8 bytes, aligned to 8)
+    var cornerRadius: Float       // Corner radius in pixels (4 bytes)
+    var opacity: Float            // Overall opacity (0.0 - 1.0) (4 bytes)
+}   // Total: 16 bytes
+
+/// Vertex data for full-screen quad rendering
+/// Memory layout must match the struct in LiquidGlassShaders.metal
+struct Vertex {
+    var position: SIMD2<Float>    // Clip-space position (-1 to 1)
+    var texCoord: SIMD2<Float>    // Texture coordinates (0 to 1)
+}

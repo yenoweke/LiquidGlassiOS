@@ -10,7 +10,7 @@ import UIKit
 class ViewController: UIViewController {
 
     private let imageView = UIImageView()
-    private let draggableBox = UIView()
+    private let draggableBox = LiquidGlassView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -19,15 +19,12 @@ class ViewController: UIViewController {
     }
 
     private func setupImageView() {
-        // Configure image view
         imageView.image = UIImage(named: "BackgroundImage")
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
 
-        // Add to view hierarchy
         view.addSubview(imageView)
 
-        // Configure Auto Layout constraints
         imageView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             imageView.topAnchor.constraint(equalTo: view.topAnchor),
@@ -38,18 +35,23 @@ class ViewController: UIViewController {
     }
 
     private func setupDraggableBox() {
-        // Configure draggable box
-        draggableBox.backgroundColor = UIColor.white.withAlphaComponent(0.8)
-        draggableBox.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
-        draggableBox.layer.cornerRadius = 16
+        // Configure blur effect
+        var config = LiquidGlassConfiguration()
+        config.blurRadius = 10
+        config.sigma = 3
+        config.cornerRadius = 16
+        config.opacity = 1.0
 
-        // Add to view hierarchy
+        draggableBox.configuration = config
+        draggableBox.sourceView = imageView
+        draggableBox.continuousUpdate = true
+
+        draggableBox.frame = CGRect(x: 0, y: 0, width: 150, height: 150)
+
         view.addSubview(draggableBox)
 
-        // Center the box on screen
         draggableBox.center = view.center
 
-        // Add pan gesture recognizer for dragging
         let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         draggableBox.addGestureRecognizer(panGesture)
     }
