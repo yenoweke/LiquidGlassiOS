@@ -341,7 +341,10 @@ final class LiquidGlassRenderer {
             opacity: Float(configuration.opacity),
             refThickness: Float(configuration.refThickness * scale),
             refFactor: Float(configuration.refFactor),
-            padding: SIMD2<Float>(0, 0)
+            fresnelRange: Float(configuration.fresnelRange),
+            fresnelFactor: Float(configuration.fresnelFactor),
+            fresnelHardness: Float(configuration.fresnelHardness),
+            padding: 0
         )
 
         encoder.setRenderPipelineState(context.refractionCompositePipelineState)

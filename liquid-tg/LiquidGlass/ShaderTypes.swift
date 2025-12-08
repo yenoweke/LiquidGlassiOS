@@ -31,5 +31,8 @@ struct RefractionUniforms {
     var opacity: Float            // Overall opacity (4 bytes)
     var refThickness: Float       // Refraction edge thickness (4 bytes)
     var refFactor: Float          // Refraction index factor (4 bytes)
-    var padding: SIMD2<Float>     // Alignment padding (8 bytes)
-}   // Total: 32 bytes
+    var fresnelRange: Float       // Fresnel effect range (4 bytes)
+    var fresnelFactor: Float      // Fresnel intensity multiplier (4 bytes)
+    var fresnelHardness: Float    // Fresnel curve shift (4 bytes)
+    var padding: Float            // Alignment padding (4 bytes)
+}   // Total: 40 bytes

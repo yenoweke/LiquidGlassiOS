@@ -36,6 +36,20 @@ public struct LiquidGlassConfiguration {
     /// Controls how strongly light bends at the edges
     public var refFactor: CGFloat = 1.5
 
+    // MARK: - Fresnel Properties
+
+    /// Range of the Fresnel effect from edge (in points)
+    /// Smaller values = narrower fresnel band at edges
+    public var fresnelRange: CGFloat = 500.0
+
+    /// Intensity of Fresnel highlight (0.0 - 1.0+)
+    /// Higher values create brighter white highlights at edges
+    public var fresnelFactor: CGFloat = 1.0
+
+    /// Hardness/sharpness of Fresnel transition
+    /// Negative values make fresnel appear further from edge
+    public var fresnelHardness: CGFloat = 0.0
+
     public init() {}
 
     // MARK: - Computed Properties

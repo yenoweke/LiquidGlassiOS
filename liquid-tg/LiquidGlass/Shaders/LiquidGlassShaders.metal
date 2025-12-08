@@ -16,13 +16,16 @@ struct CompositeUniforms {
 };   // Total: 16 bytes
 
 struct RefractionUniforms {
-    float2 viewSize;     // 8 bytes
-    float cornerRadius;  // 4 bytes
-    float opacity;       // 4 bytes
-    float refThickness;  // 4 bytes
-    float refFactor;     // 4 bytes
-    float2 padding;      // 8 bytes
-};   // Total: 32 bytes
+    float2 viewSize;      // 8 bytes
+    float cornerRadius;   // 4 bytes
+    float opacity;        // 4 bytes
+    float refThickness;   // 4 bytes
+    float refFactor;      // 4 bytes
+    float fresnelRange;   // 4 bytes
+    float fresnelFactor;  // 4 bytes
+    float fresnelHardness;// 4 bytes
+    float padding;        // 4 bytes
+};   // Total: 40 bytes
 
 struct Vertex {
     float2 position;
@@ -200,6 +203,13 @@ fragment half4 refractionCompositeFragment(
             edgeFactor = 0.0;
         }
 
+        // Calculate Fresnel factor (based on distance from edge)
+        // dist is negative inside shape
+        // Formula from GLSL: pow(1.0 + (merged * resolution1x.y / 1500.0) * pow(500.0 / fresnelRange, 2.0) + fresnelHardness, 5.0)
+        float fresnelRangeScale = pow(500.0 / uniforms.fresnelRange, 2.0);
+        float fresnelBase = 1.0 + (dist * uniforms.viewSize.y / 1500.0) * fresnelRangeScale + uniforms.fresnelHardness;
+        float fresnel = clamp(pow(fresnelBase, 5.0), 0.0, 1.0);
+
         if (edgeFactor > 0.0) {
             // Apply UV displacement based on normal and edge factor
             // Convert normal (which is in gradient space) to UV offset
@@ -207,8 +217,14 @@ fragment half4 refractionCompositeFragment(
             float2 uvOffset = normal * edgeFactor * 0.05 / uniforms.viewSize.y;
             float2 refractedUV = in.texCoord - uvOffset;
             color = blurredTexture.sample(textureSampler, refractedUV);
+
+            // Apply Fresnel highlight - mix with white
+            color = mix(color, half4(1.0), half(fresnel * uniforms.fresnelFactor * 0.7));
         } else {
             color = blurredTexture.sample(textureSampler, in.texCoord);
+
+            // Apply Fresnel highlight even without refraction displacement
+            color = mix(color, half4(1.0), half(fresnel * uniforms.fresnelFactor * 0.7));
         }
     } else {
         // Outside shape
