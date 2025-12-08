@@ -18,6 +18,7 @@ final class MetalContext {
     private(set) var horizontalBlurPipelineState: MTLRenderPipelineState!
     private(set) var verticalBlurPipelineState: MTLRenderPipelineState!
     private(set) var compositePipelineState: MTLRenderPipelineState!
+    private(set) var refractionCompositePipelineState: MTLRenderPipelineState!
 
     // Vertex buffer for full-screen quad
     private(set) var quadVertexBuffer: MTLBuffer!
@@ -82,6 +83,23 @@ final class MetalContext {
         compositePipelineDescriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
 
         compositePipelineState = try device.makeRenderPipelineState(descriptor: compositePipelineDescriptor)
+
+        // Refraction composite pipeline (with alpha blending)
+        let refractionCompositeFunction = library.makeFunction(name: "refractionCompositeFragment")
+
+        let refractionPipelineDescriptor = MTLRenderPipelineDescriptor()
+        refractionPipelineDescriptor.vertexFunction = vertexFunction
+        refractionPipelineDescriptor.fragmentFunction = refractionCompositeFunction
+        refractionPipelineDescriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
+        refractionPipelineDescriptor.colorAttachments[0].isBlendingEnabled = true
+        refractionPipelineDescriptor.colorAttachments[0].rgbBlendOperation = .add
+        refractionPipelineDescriptor.colorAttachments[0].alphaBlendOperation = .add
+        refractionPipelineDescriptor.colorAttachments[0].sourceRGBBlendFactor = .sourceAlpha
+        refractionPipelineDescriptor.colorAttachments[0].sourceAlphaBlendFactor = .sourceAlpha
+        refractionPipelineDescriptor.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
+        refractionPipelineDescriptor.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
+
+        refractionCompositePipelineState = try device.makeRenderPipelineState(descriptor: refractionPipelineDescriptor)
     }
 
     private func setupQuadVertexBuffer() {

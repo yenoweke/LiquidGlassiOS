@@ -26,6 +26,16 @@ public struct LiquidGlassConfiguration {
     /// If nil, automatically calculated as blurRadius * 1.5
     public var capturePadding: CGFloat?
 
+    // MARK: - Refraction Properties
+
+    /// Thickness of the refraction edge effect in points
+    /// Higher values create a wider refraction zone from the edge
+    public var refThickness: CGFloat = 20.0
+
+    /// Refraction index factor (glass is typically 1.5)
+    /// Controls how strongly light bends at the edges
+    public var refFactor: CGFloat = 1.5
+
     public init() {}
 
     // MARK: - Computed Properties

@@ -22,3 +22,14 @@ struct Vertex {
     var position: SIMD2<Float>    // Clip-space position (-1 to 1)
     var texCoord: SIMD2<Float>    // Texture coordinates (0 to 1)
 }
+
+/// Uniforms for refraction composite pass
+/// Memory layout must match the struct in LiquidGlassShaders.metal
+struct RefractionUniforms {
+    var viewSize: SIMD2<Float>    // View size in pixels (8 bytes)
+    var cornerRadius: Float       // Corner radius in pixels (4 bytes)
+    var opacity: Float            // Overall opacity (4 bytes)
+    var refThickness: Float       // Refraction edge thickness (4 bytes)
+    var refFactor: Float          // Refraction index factor (4 bytes)
+    var padding: SIMD2<Float>     // Alignment padding (8 bytes)
+}   // Total: 32 bytes

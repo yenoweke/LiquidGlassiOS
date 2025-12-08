@@ -229,9 +229,9 @@ final class LiquidGlassRenderer {
             isHorizontal: true
         )
 
-        // Pass 3: Composite to drawable
+        // Pass 3: Refraction composite to drawable
         let outputSize = SIMD2<Float>(Float(drawable.texture.width), Float(drawable.texture.height))
-        encodeCompositePass(
+        encodeRefractionCompositePass(
             commandBuffer: commandBuffer,
             sourceTexture: intermediateTexture2,
             destinationTexture: drawable.texture,
@@ -312,6 +312,42 @@ final class LiquidGlassRenderer {
         encoder.setVertexBuffer(context.quadVertexBuffer, offset: 0, index: 0)
         encoder.setFragmentTexture(sourceTexture, index: 0)
         encoder.setFragmentBytes(&compositeUniforms, length: MemoryLayout<CompositeUniforms>.size, index: 0)
+
+        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        encoder.endEncoding()
+    }
+
+    private func encodeRefractionCompositePass(
+        commandBuffer: MTLCommandBuffer,
+        sourceTexture: MTLTexture,
+        destinationTexture: MTLTexture,
+        viewSize: SIMD2<Float>
+    ) {
+        let renderPassDescriptor = MTLRenderPassDescriptor()
+        renderPassDescriptor.colorAttachments[0].texture = destinationTexture
+        renderPassDescriptor.colorAttachments[0].loadAction = .clear
+        renderPassDescriptor.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        renderPassDescriptor.colorAttachments[0].storeAction = .store
+
+        guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: renderPassDescriptor) else {
+            return
+        }
+
+        let scale = metalLayer?.contentsScale ?? 1
+
+        var refractionUniforms = RefractionUniforms(
+            viewSize: viewSize,
+            cornerRadius: Float(configuration.cornerRadius * scale),
+            opacity: Float(configuration.opacity),
+            refThickness: Float(configuration.refThickness * scale),
+            refFactor: Float(configuration.refFactor),
+            padding: SIMD2<Float>(0, 0)
+        )
+
+        encoder.setRenderPipelineState(context.refractionCompositePipelineState)
+        encoder.setVertexBuffer(context.quadVertexBuffer, offset: 0, index: 0)
+        encoder.setFragmentTexture(sourceTexture, index: 0)
+        encoder.setFragmentBytes(&refractionUniforms, length: MemoryLayout<RefractionUniforms>.size, index: 0)
 
         encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         encoder.endEncoding()

@@ -37,8 +37,8 @@ class ViewController: UIViewController {
     private func setupDraggableBox() {
         // Configure blur effect
         var config = LiquidGlassConfiguration()
-        config.blurRadius = 10
-        config.sigma = 3
+        config.blurRadius = 2
+        config.sigma = 1
         config.cornerRadius = 16
         config.opacity = 1.0
 
