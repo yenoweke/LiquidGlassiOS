@@ -18,6 +18,9 @@ class ViewController: UIViewController {
     private var controlPanel: SliderControlPanel!
     private var initialLayoutDone = false
 
+    /// Morphing gesture handler for draggable box
+    private var morphingHandler: LiquidGlassMorphingGestureHandler?
+
     // MARK: - Lifecycle
 
     override func viewDidLoad() {
@@ -83,8 +86,9 @@ class ViewController: UIViewController {
 
         view.addSubview(draggableBox)
 
-        let panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
-        draggableBox.addGestureRecognizer(panGesture)
+        // Setup morphing gesture handler
+        morphingHandler = LiquidGlassMorphingGestureHandler(targetView: draggableBox)
+        morphingHandler?.delegate = self
     }
 
     private func setupControlPanel() {
@@ -126,28 +130,29 @@ class ViewController: UIViewController {
         }
     }
 
-    // MARK: - Gesture Handling
+}
 
-    @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
-        let translation = gesture.translation(in: view)
+// MARK: - LiquidGlassMorphingGestureDelegate
 
-        if let gestureView = gesture.view {
-            // Only horizontal movement allowed
-            var newCenterX = gestureView.center.x + translation.x
+extension ViewController: LiquidGlassMorphingGestureDelegate {
 
-            // Horizontal bounds
-            let minX = gestureView.bounds.width / 2
-            let maxX = view.bounds.width - gestureView.bounds.width / 2
-            newCenterX = max(minX, min(maxX, newCenterX))
+    func morphingGesture(
+        _ handler: LiquidGlassMorphingGestureHandler,
+        positionForTranslation translation: CGPoint,
+        currentCenter: CGPoint,
+        in bounds: CGRect
+    ) -> CGPoint? {
+        // Horizontal movement only
+        var newCenterX = currentCenter.x + translation.x
 
-            // Keep Y fixed at iconContainerView center
-            gestureView.center = CGPoint(
-                x: newCenterX,
-                y: iconContainerView.center.y
-            )
-        }
+        // Clamp to bounds
+        let halfWidth = draggableBox.bounds.width / 2
+        let minX = halfWidth
+        let maxX = bounds.width - halfWidth
+        newCenterX = max(minX, min(maxX, newCenterX))
 
-        gesture.setTranslation(.zero, in: view)
+        // Keep Y fixed at iconContainerView center
+        return CGPoint(x: newCenterX, y: iconContainerView.center.y)
     }
 }
 

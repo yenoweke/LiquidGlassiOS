@@ -88,6 +88,34 @@ public struct LiquidGlassConfiguration {
     /// Default 0.667 matches GLSL original (0.8/1.2)
     public var glareOppositeFactor: CGFloat = 0.667
 
+    // MARK: - Morphing Properties
+
+    /// Current morph scale (1.0 = no deformation)
+    /// Controlled automatically via velocity tracking during drag
+    public var morphScale: CGPoint = CGPoint(x: 1.0, y: 1.0)
+
+    /// Factor for how much velocity affects shape size (0.0 - 1.0)
+    /// Higher values create stronger stretch effect during movement
+    public var morphSizeFactor: CGFloat = 0.2
+
+    /// Spring stiffness for returning to original shape (0.0 - 1.0)
+    /// Higher values = faster return to normal
+    public var morphSpringStiffness: CGFloat = 0.08
+
+    /// Spring damping to prevent oscillation (0.0 - 1.0)
+    /// Higher values = less bouncing
+    public var morphSpringDamping: CGFloat = 0.8
+
+    /// Squish factor for perpendicular axis (0.0 - 1.0)
+    /// When stretching on X, Y will shrink by this ratio (and vice versa)
+    /// 0.0 = no squish, 1.0 = full inverse squish (preserves "volume")
+    public var morphSquishFactor: CGFloat = 0.8
+
+    /// Lag/delay factor for morph effect (0.0 - 1.0)
+    /// Higher values = more delay/smoothing before morph catches up
+    /// 0.0 = instant response, 0.9 = very smooth/delayed
+    public var morphLagFactor: CGFloat = 0.85
+
     public init() {}
 
     // MARK: - Computed Properties

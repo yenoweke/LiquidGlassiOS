@@ -162,6 +162,12 @@ public class LiquidGlassView: UIView {
         configuration.sigma = sigma
     }
 
+    /// Update morph scale for drag animation
+    /// - Parameter scale: Scale factor (1.0 = no deformation)
+    public func setMorphScale(_ scale: CGPoint) {
+        configuration.morphScale = scale
+    }
+
     // MARK: - Private Methods
 
     private func setupRenderer() {

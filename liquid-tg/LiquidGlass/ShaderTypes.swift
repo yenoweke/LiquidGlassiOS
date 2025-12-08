@@ -44,5 +44,6 @@ struct RefractionUniforms {
     // Dispersion and tint
     var refDispersion: Float      // Chromatic dispersion strength (4 bytes)
     var padding: Float = 0        // Alignment padding (4 bytes)
+    var morphScale: SIMD2<Float>  // Morph scale for stretch effect (8 bytes)
     var tint: SIMD4<Float>        // Tint color RGBA (16 bytes)
-}   // Total: 80 bytes
+}   // Total: 88 bytes

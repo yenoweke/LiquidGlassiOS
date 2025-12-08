@@ -356,6 +356,10 @@ final class LiquidGlassRenderer {
             glareOppositeFactor: Float(configuration.glareOppositeFactor),
             refDispersion: Float(configuration.refDispersion),
             padding: 0,
+            morphScale: SIMD2<Float>(
+                Float(configuration.morphScale.x),
+                Float(configuration.morphScale.y)
+            ),
             tint: SIMD4<Float>(Float(tintR), Float(tintG), Float(tintB), Float(tintA))
         )
 

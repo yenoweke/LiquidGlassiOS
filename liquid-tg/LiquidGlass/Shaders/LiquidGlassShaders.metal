@@ -34,8 +34,9 @@ struct RefractionUniforms {
     // Dispersion and tint
     float refDispersion;  // 4 bytes
     float padding;        // 4 bytes (alignment)
+    float2 morphScale;    // 8 bytes - morph scale for stretch effect
     float4 tint;          // 16 bytes
-};   // Total: 80 bytes
+};   // Total: 88 bytes
 
 // Constants
 constant float PI = 3.14159265359;
@@ -224,14 +225,19 @@ fragment half4 refractionCompositeFragment(
     float2 pixelPos = in.texCoord * uniforms.viewSize - uniforms.viewSize * 0.5;
     float2 halfSize = uniforms.viewSize * 0.5;
 
+    // Apply morph scale - divide pixelPos to "stretch" the shape visually
+    // When morphScale > 1, coordinates are compressed, making the shape appear larger
+    float2 scaledPixelPos = pixelPos / uniforms.morphScale;
+
     // Calculate SDF (negative = inside shape, in pixels)
-    float dist = roundedRectSDF(pixelPos, halfSize, uniforms.cornerRadius);
+    // Use scaledPixelPos so the shape visually stretches with morphScale
+    float dist = roundedRectSDF(scaledPixelPos, halfSize, uniforms.cornerRadius);
 
     half4 color;
 
     if (dist < 0.0) {
         // Inside shape - apply refraction
-        float2 normal = getNormalFromSDF(pixelPos, halfSize, uniforms.cornerRadius);
+        float2 normal = getNormalFromSDF(scaledPixelPos, halfSize, uniforms.cornerRadius);
         float nDist = -dist;  // positive distance inside (in pixels)
 
         // Snell's law approximation for edge factor
