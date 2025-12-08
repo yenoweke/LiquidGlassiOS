@@ -41,9 +41,9 @@ struct RefractionUniforms {
 constant float PI = 3.14159265359;
 
 // Chromatic dispersion coefficients (different refraction indices for R/G/B)
-constant float N_R = 1.0 - 0.03;   // Red refracts less
+constant float N_R = 1.0 - 0.08;   // Red refracts less
 constant float N_G = 1.0;          // Green is baseline
-constant float N_B = 1.0 + 0.03;    // Blue refracts more
+constant float N_B = 1.0 + 0.08;    // Blue refracts more
 
 // Convert 2D vector to angle (0 to 2*PI)
 float vec2ToAngle(float2 v) {

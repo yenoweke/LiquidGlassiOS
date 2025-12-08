@@ -69,8 +69,8 @@ struct SliderParameterRegistry {
             category: .fresnel,
             minValue: 0, maxValue: 100, defaultValue: 30, step: 0.01,
             valueFormat: "%.1f", suffix: "",
-            toIOSValue: { CGFloat($0) * 16.67 },
-            fromIOSValue: { Float($0) / 16.67 }
+            toIOSValue: { CGFloat($0) },
+            fromIOSValue: { Float($0) }
         ),
         SliderParameterDefinition(
             id: "fresnelFactor",
@@ -78,8 +78,8 @@ struct SliderParameterRegistry {
             category: .fresnel,
             minValue: 0, maxValue: 100, defaultValue: 20, step: 0.01,
             valueFormat: "%.1f", suffix: "%",
-            toIOSValue: { CGFloat($0) / 50.0 },
-            fromIOSValue: { Float($0) * 50.0 }
+            toIOSValue: { CGFloat($0) },
+            fromIOSValue: { Float($0) }
         ),
         SliderParameterDefinition(
             id: "fresnelHardness",
@@ -87,8 +87,8 @@ struct SliderParameterRegistry {
             category: .fresnel,
             minValue: 0, maxValue: 100, defaultValue: 20, step: 0.01,
             valueFormat: "%.1f", suffix: "",
-            toIOSValue: { CGFloat(($0 - 50.0) / 100.0) },
-            fromIOSValue: { Float($0 * 100.0 + 50.0) }
+            toIOSValue: { CGFloat($0) },
+            fromIOSValue: { Float($0) }
         ),
 
         // MARK: - Glare Parameters

@@ -5,7 +5,7 @@ public struct LiquidGlassConfiguration {
 
     /// Blur radius in points (0-200)
     /// Higher values create stronger blur but may impact performance on older devices
-    public var blurRadius: CGFloat = 6
+    public var blurRadius: CGFloat = 4
 
     /// Gaussian sigma controlling blur falloff
     /// If nil, defaults to blurRadius / 3 (standard Gaussian distribution)
@@ -30,7 +30,7 @@ public struct LiquidGlassConfiguration {
 
     /// Thickness of the refraction edge effect in points
     /// Higher values create a wider refraction zone from the edge
-    public var refThickness: CGFloat = 25.0
+    public var refThickness: CGFloat = 15.0
 
     /// Refraction index factor (glass is typically 1.5)
     /// Controls how strongly light bends at the edges
@@ -39,7 +39,7 @@ public struct LiquidGlassConfiguration {
     /// Chromatic dispersion strength (0.0 - 10.0)
     /// Controls rainbow color separation at edges due to different
     /// refraction indices for R/G/B channels
-    public var refDispersion: CGFloat = 20.0
+    public var refDispersion: CGFloat = 1.5
 
     // MARK: - Tint Properties
 
@@ -51,7 +51,7 @@ public struct LiquidGlassConfiguration {
 
     /// Range of the Fresnel effect from edge (in points)
     /// Smaller values = narrower fresnel band at edges
-    public var fresnelRange: CGFloat = 500.0
+    public var fresnelRange: CGFloat = 100.0
 
     /// Intensity of Fresnel highlight (0.0 - 1.0+)
     /// Higher values create brighter white highlights at edges
@@ -73,15 +73,15 @@ public struct LiquidGlassConfiguration {
 
     /// Hardness/sharpness of glare transition
     /// Negative values make glare appear further from edge
-    public var glareHardness: CGFloat = 0.0
+    public var glareHardness: CGFloat = 0.5
 
     /// Convergence/focus of glare effect (0.0 - 1.0)
     /// Higher values create more focused, sharper highlights
-    public var glareConvergence: CGFloat = 0.5
+    public var glareConvergence: CGFloat = 0.8
 
     /// Angle of the light source in radians
     /// Controls the direction of glare highlights
-    public var glareAngle: CGFloat = 0.0
+    public var glareAngle: CGFloat = .pi / 4
 
     /// Factor for glare on the opposite side (0.0 - 1.0)
     /// Controls intensity of secondary highlights
